@@ -22,14 +22,20 @@ import sys
 
 MAX_CHARS = 200
 
-# Each candidate: the line itself and an editorial score out of 10,
-# judged on the bounty brief: reads as the GPS speaking in its own
-# voice at the moment it stops helping, lands a real laugh on the
-# first read, sounds like navigation software (flat, faintly
-# passive-aggressive), is instantly got in one line, and uses fresh,
-# specific wording instead of stock lines about recalculating, signal
-# loss or the fastest route.
+# Stock lines the judge brief penalises: a candidate that leans on
+# "recalculating", signal loss or the fastest route loses to any line
+# that does not. Enforced in code, not just by eye, so the shortlist
+# can never quietly drift back to the cliches.
+BANNED_STOCK = ("recalculat", "signal", "fastest route", "satellite")
+
 CANDIDATES = [
+    # Each candidate: the line itself and an editorial score out of 10,
+    # judged on the bounty brief: reads as the GPS speaking in its own
+    # voice at the moment it stops helping, lands a real laugh on the
+    # first read, sounds like navigation software (flat, faintly
+    # passive-aggressive), is instantly got in one line, and uses fresh,
+    # specific wording instead of stock lines about recalculating, signal
+    # loss or the fastest route.
     {
         "text": (
             "I've decided to stop helping. You clearly know better "
@@ -146,6 +152,11 @@ def is_valid(text):
     if not text.strip():
         return False
     if "\n" in text or "\r" in text:
+        return False
+    # Fresh wording only: reject any line built on the stock phrases
+    # the judge brief names (recalculating, signal loss, fastest route).
+    lowered = text.lower()
+    if any(phrase in lowered for phrase in BANNED_STOCK):
         return False
     return True
 
